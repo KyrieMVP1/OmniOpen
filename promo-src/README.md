@@ -10,6 +10,7 @@
 | `render.cjs` | Playwright 逐帧截图（30fps × 40s = 1200 帧）到 `frames/` |
 | `audio.cjs` | 纯 JS 合成 40 秒配乐（pad / kick / arp / hat / impact），输出 `audio.wav` |
 | `preview.cjs` | 只渲染若干关键帧到 `preview/`，用于快速检查构图 |
+| `subs.cjs` | 从 `promo.html` 的 `SUBS` 数组导出 SRT / ASS 外挂字幕 |
 
 ## 用法
 
@@ -18,6 +19,7 @@ npm install                 # 需要 playwright-core 与 ffmpeg 静态包
 npm run preview             # 出关键帧，先看构图
 npm run render              # 出 1200 帧
 npm run audio               # 合成配乐
+npm run subs                # 导出 SRT / ASS 字幕
 ```
 
 合成视频（用 `@ffmpeg-installer/ffmpeg` 的二进制）：

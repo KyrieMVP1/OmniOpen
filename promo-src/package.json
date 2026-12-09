@@ -7,6 +7,7 @@
     "preview": "node preview.cjs",
     "render": "node render.cjs",
     "audio": "node audio.cjs",
+    "subs": "node subs.cjs",
     "build": "node render.cjs && node audio.cjs"
   },
   "dependencies": {
