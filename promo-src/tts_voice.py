@@ -25,9 +25,9 @@ VDIR = os.path.join(HERE, "voices_only")
 SR = 48000
 DURATION = 48.0
 VOICE = "zh-CN-YunxiNeural"
-BASE_RATE = -6          # 全局放慢 6%，让发音从容（云希默认约 249 字/分）
+BASE_RATE = 10          # global +10% (Yunxi default ~249 chars/min -> ~274)
 TARGET_RMS = 0.100      # 每句归一化到 -20 dBFS，再按情绪加减
-LIMIT = 0.97
+LIMIT = 0.62
 
 # id, 锚点(秒)|"chain", 增益(dB), 附加滤镜, [(文本, 语速偏移, 音高Hz, 后接停顿ms), ...], 说明
 SEGMENTS = [
@@ -120,6 +120,7 @@ def clean_wav(src_mp3, dst):
         "highpass=f=78,"
         "afftdn=nr=20:nf=-52:tn=1,"
         "agate=threshold=0.0045:ratio=4:attack=5:release=140:detection=rms,"
+        "acompressor=threshold=0.1:ratio=2.2:attack=6:release=160:knee=4:detection=rms,"
         "equalizer=f=3000:t=q:w=1.1:g=1.6,"
         "equalizer=f=6500:t=q:w=1.4:g=-1.6,"
         "aformat=channel_layouts=mono"
