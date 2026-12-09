@@ -106,11 +106,12 @@ promo-src/       宣传片的 Canvas 源码（可重新渲染）
 
 ## 宣传片
 
-48 秒 1080p（8 秒起因 + 40 秒主体），画面、字幕与配乐全部由代码生成（Canvas + 纯 JS 合成音频），无第三方素材：
+48 秒 1080p（8 秒起因 + 40 秒主体），画面、字幕、配乐与旁白全部由代码和脚本生成，无第三方素材：
 
-- [观看 MP4](docs/promo/OmniOpen-promo-1080p.mp4)
+- **[配音版（投稿推荐）](docs/promo/OmniOpen-promo-voice.mp4)** ｜ [无配音版](docs/promo/OmniOpen-promo-1080p.mp4)
+- 旁白：微软神经网络语音 `zh-CN-YunxiNeural`，逐句按画面锚点摆放，音乐在人声处自动压到 −18 dB 附近
 - 字幕：[SRT](docs/promo/OmniOpen-字幕.srt) / [ASS](docs/promo/OmniOpen-字幕.ass)（15 条叙事字幕，已烧进画面，外挂文件可自行改文案与样式）
-- 源码在 `promo-src/`：`node render.cjs` 重新出片，`node subs.cjs` 从同一份时间轴导出字幕，`node audio.cjs` 重新合成配乐
+- 源码在 `promo-src/`：`node render.cjs` 重新出片，`node subs.cjs` 导出字幕，`node audio.cjs` 合成配乐，`python tts_build.py build` 生成配音
 
 ## License
 
