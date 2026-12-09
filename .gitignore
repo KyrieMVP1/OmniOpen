@@ -1,0 +1,25 @@
+# 依赖与构建产物
+node_modules/
+dist/
+web-dist/
+*.tsbuildinfo
+*.log
+
+# 本地缓存
+.vite/
+.cache/
+
+# 系统
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 宣传片渲染的中间产物（成品在 docs/promo）
+promo-src/frames/
+promo-src/preview/
+promo-src/node_modules/
+promo-src/audio.wav
+
+# 编辑器
+.vscode/
+.idea/

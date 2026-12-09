@@ -1,0 +1,16 @@
+{
+  "name": "omniopen-promo",
+  "private": true,
+  "version": "1.0.0",
+  "description": "OmniOpen 宣传片的 Canvas 渲染与音频合成脚本",
+  "scripts": {
+    "preview": "node preview.cjs",
+    "render": "node render.cjs",
+    "audio": "node audio.cjs",
+    "build": "node render.cjs && node audio.cjs"
+  },
+  "dependencies": {
+    "@ffmpeg-installer/ffmpeg": "^1.1.0",
+    "playwright-core": "^1.65.2"
+  }
+}
