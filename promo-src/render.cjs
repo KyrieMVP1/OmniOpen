@@ -3,7 +3,7 @@ const path = require('path')
 const fs = require('fs')
 
 const FPS = 30
-const DURATION = 40
+const DURATION = 48 // 8s 起因段 + 40s 主体
 const TOTAL = FPS * DURATION
 
 const OUT = path.join(__dirname, 'frames')

@@ -1,15 +1,17 @@
-// 纯 JS 合成 40 秒原创配乐（无版权素材），写 WAV
+// 纯 JS 合成 48 秒原创配乐（无版权素材），写 WAV
+// 0–8s 是「起因」段前奏：轻铺长音 + 文件落地 tick + 上行 riser；8s 起接原 40s 主体
 const fs = require('fs')
 const path = require('path')
 
 const SR = 44100
-const DUR = 40
+const DUR = 48
+const OFF = 8 // 主体起点
 const N = SR * DUR
 const L = new Float32Array(N)
 const R = new Float32Array(N)
 
 const TAU = Math.PI * 2
-const NOTE = { A2: 110, E3: 164.81, A3: 220, C4: 261.63, E4: 329.63, A4: 440, F3: 174.61, G3: 196 }
+const NOTE = { A2: 110, E3: 164.81, A3: 220, C4: 261.63, E4: 329.63, A4: 440 }
 
 function voice(i, v, pan) {
   if (i < 0 || i >= N) return
@@ -21,22 +23,23 @@ function voice(i, v, pan) {
 }
 
 // ---------- pad ----------
-// 和声随段落变化：Am -> Am -> Am(低) -> Am 明亮
 function padLevel(t) {
-  if (t < 1) return t * 0.075
-  if (t < 5.6) return 0.075
-  if (t < 6.2) return 0.075
-  if (t < 15) return 0.082
-  if (t < 26.8) return 0.088
-  if (t < 33.4) return 0.070
-  if (t < 38) return 0.085
-  return Math.max(0, 0.085 * (1 - (t - 38) / 2))
+  if (t < OFF) return 0.030 + 0.038 * Math.min(1, t / 6.5) // 前奏轻铺
+  const u = t - OFF
+  if (u < 1) return 0.068 + u * 0.007
+  if (u < 6.2) return 0.075
+  if (u < 15) return 0.082
+  if (u < 26.8) return 0.088
+  if (u < 33.4) return 0.070
+  if (u < 38) return 0.085
+  return Math.max(0, 0.085 * (1 - (u - 38) / 2))
 }
 
 for (let i = 0; i < N; i++) {
   const t = i / SR
+  const u = t - OFF
   const lvl = padLevel(t)
-  const bright = t >= 33.4 ? 1.0 : 0.85
+  const bright = t < OFF ? 0.72 : u >= 33.4 ? 1.0 : 0.85
   const lfo = 0.82 + 0.18 * Math.sin(TAU * 0.07 * t)
   const p =
     0.55 * Math.sin(TAU * NOTE.A2 * t) +
@@ -47,12 +50,13 @@ for (let i = 0; i < N; i++) {
   voice(i, p * lvl * lfo, 0)
 }
 
-// ---------- arpeggio (6-15s, 33.5-38s) ----------
+// ---------- arpeggio ----------
 const arpSeq = [NOTE.A3, NOTE.C4, NOTE.E4, NOTE.A4, NOTE.E4, NOTE.C4]
 for (let k = 0; k * 0.25 < DUR; k++) {
   const t0 = k * 0.25
-  const inA = t0 >= 6 && t0 < 15
-  const inB = t0 >= 33.5 && t0 < 38.5
+  const u = t0 - OFF
+  const inA = u >= 6 && u < 15
+  const inB = u >= 33.5 && u < 38.5
   if (!inA && !inB) continue
   const f = arpSeq[k % arpSeq.length]
   const amp = inA ? 0.045 : 0.05
@@ -70,8 +74,9 @@ for (let k = 0; k * 0.25 < DUR; k++) {
 // ---------- kick (120 BPM) ----------
 for (let k = 0; k * 0.5 < DUR; k++) {
   const t0 = k * 0.5
-  if (t0 < 6) continue
-  const amp = t0 < 15 ? 0.11 : t0 < 26.8 ? 0.17 : t0 < 33.4 ? 0.085 : 0.13
+  const u = t0 - OFF
+  if (u < 6) continue
+  const amp = u < 15 ? 0.11 : u < 26.8 ? 0.17 : u < 33.4 ? 0.085 : 0.13
   const start = Math.floor(t0 * SR)
   const len = Math.floor(SR * 0.34)
   for (let j = 0; j < len; j++) {
@@ -82,28 +87,65 @@ for (let k = 0; k * 0.5 < DUR; k++) {
   }
 }
 
-// ---------- hat ----------
+// ---------- noise helpers ----------
 let seed = 12345
 const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff * 2 - 1 }
+
+// ---------- hat ----------
 for (let k = 0; k * 0.25 < DUR; k++) {
   const t0 = k * 0.25
-  const on = (t0 >= 15 && t0 < 33.4) || (t0 >= 6 && t0 < 15 && k % 2 === 1)
+  const u = t0 - OFF
+  const on = (u >= 15 && u < 33.4) || (u >= 6 && u < 15 && k % 2 === 1)
   if (!on) continue
   const start = Math.floor(t0 * SR)
   const len = Math.floor(SR * 0.07)
-  const amp = t0 < 26.8 ? 0.022 : 0.016
+  const amp = u < 26.8 ? 0.022 : 0.016
   let prev = 0
   for (let j = 0; j < len; j++) {
     const dt = j / SR
     const n = rnd()
-    const hp = n - prev * 0.92 // 简易高通
+    const hp = n - prev * 0.92
     prev = n
     voice(start + j, hp * Math.exp(-dt * 55) * amp, 0.4)
   }
 }
 
+// ---------- 前奏：文件落地 tick（与画面 8 个文件对齐）----------
+function tick(t0, amp, freq, pan) {
+  const start = Math.floor(t0 * SR)
+  const len = Math.floor(SR * 0.14)
+  for (let j = 0; j < len; j++) {
+    const dt = j / SR
+    const env = Math.exp(-dt * 46) * Math.min(1, dt * 500)
+    voice(start + j, Math.sin(TAU * freq * dt) * env * amp, pan)
+    voice(start + j, (rnd() * 0.35) * env * amp * 0.6, pan * -0.6)
+  }
+}
+const FILE_HITS = [1.55, 2.05, 2.55, 3.05, 3.55, 4.05, 4.55, 5.05]
+FILE_HITS.forEach((t0, i) => tick(t0, 0.055, 1050 - (i % 3) * 130, -0.2 + (i % 2) * 0.4))
+
+// 软件开始安装：低沉一点的三下
+const INST_HITS = [2.15, 2.85, 3.55, 4.25]
+INST_HITS.forEach((t0) => tick(t0, 0.05, 190, 0.25))
+
+// 前奏末尾的上行 riser，把气口送到 8s 的「能不能只装一个」
+function riser(t0, t1, amp) {
+  const s = Math.floor(t0 * SR)
+  const len = Math.floor((t1 - t0) * SR)
+  let prev = 0
+  for (let j = 0; j < len; j++) {
+    const k = j / len
+    const n = rnd()
+    const hp = n - prev * 0.86
+    prev = n
+    voice(s + j, hp * Math.pow(k, 2.2) * amp, Math.sin(k * Math.PI) * 0.45)
+    voice(s + j, Math.sin(TAU * (180 + 420 * k * k) * (j / SR)) * Math.pow(k, 3) * amp * 0.25, 0)
+  }
+}
+riser(6.7, 8.05, 0.075)
+
 // ---------- impacts (段落转场) ----------
-for (const [when, amp] of [[4.85, 0.30], [26.95, 0.26], [33.45, 0.22]]) {
+for (const [when, amp] of [[12.85, 0.30], [34.95, 0.26], [41.45, 0.22]]) {
   const start = Math.floor(when * SR)
   const len = Math.floor(SR * 1.8)
   for (let j = 0; j < len; j++) {
@@ -111,7 +153,6 @@ for (const [when, amp] of [[4.85, 0.30], [26.95, 0.26], [33.45, 0.22]]) {
     const f = 52 - 22 * Math.min(dt / 0.5, 1)
     const env = Math.exp(-dt * 2.6)
     voice(start + j, Math.sin(TAU * f * dt) * env * amp, 0)
-    // 噪声尾
     voice(start + j, rnd() * env * 0.05, 0)
   }
 }
@@ -130,8 +171,8 @@ function swoosh(t0, t1, amp) {
     voice(s0 + j, hp * env * amp, Math.sin(k * Math.PI * 2) * 0.5)
   }
 }
-swoosh(5.4, 6.4, 0.10)
-swoosh(26.4, 27.4, 0.09)
+swoosh(13.4, 14.4, 0.10)
+swoosh(34.4, 35.4, 0.09)
 
 // ---------- 母带：软限幅 ----------
 let peak = 0
