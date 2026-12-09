@@ -10,7 +10,6 @@ const OUT = path.join(__dirname, 'frames')
 const HTML = 'file://' + path.join(__dirname, 'promo.html').replace(/\\/g, '/')
 
 async function main() {
-  if (fs.existsSync(OUT)) fs.rmSync(OUT, { recursive: true, force: true })
   fs.mkdirSync(OUT, { recursive: true })
 
   const browser = await chromium.launch({

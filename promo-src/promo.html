@@ -172,7 +172,7 @@ const PARTS = [];
         ext: EXTS[idx % EXTS.length],
         size: 17 + rndP() * 8,
         rot: (rndP() - 0.5) * 0.45,
-        delay: rndP() * 0.9,
+        delay: rndP() * 1.6,
       });
       idx++;
     }
@@ -184,7 +184,7 @@ function scene1(t) {
 
   // particles
   for (const p of PARTS) {
-    const k = easeOut(seg(t, 0.35 + p.delay, 3.5 + p.delay * 0.5));
+    const k = easeOut(seg(t, 0.35 + p.delay, 1.65 + p.delay));
     let x = lerp(p.sx, p.tx, k);
     let y = lerp(p.sy, p.ty, k);
     x += Math.sin(t * 1.35 + p.id * 0.8) * 6 * k;
@@ -195,7 +195,7 @@ function scene1(t) {
     const a = Math.min(seg(t, 0.35 + p.delay, 0.9 + p.delay), 1 - seg(t, 4.15, 4.7));
     if (a <= 0.01) continue;
     ctx.save();
-    ctx.globalAlpha = a * (0.28 + 0.62 * k);
+    ctx.globalAlpha = a * (0.12 + 0.88 * k);
     ctx.translate(x, y);
     ctx.rotate(p.rot * (1 - k));
     const sc = lerp(1, 0.55, conv);
@@ -719,7 +719,7 @@ function scene4(t) {
     const x = dx + ox * (1 - k) + 60 * k;
     const y = dy + oy * (1 - k) - 40 * k;
     ctx.save();
-    ctx.globalAlpha = a * Math.min(k * 1.6, 1) * (1 - seg(t, t0 + 0.75, t0 + 1.1) * 0.85);
+    ctx.globalAlpha = a * Math.min(k * 1.6, 1) * (1 - seg(t, t0 + 0.72, t0 + 1.05));
     rr(x - 46, y - 26, 92, 52, 8);
     ctx.fillStyle = 'rgba(9,40,28,0.9)'; ctx.fill();
     ctx.strokeStyle = 'rgba(73,230,160,0.55)'; ctx.lineWidth = 1.4; ctx.stroke();
