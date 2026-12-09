@@ -11,6 +11,8 @@
 | `audio.cjs` | 纯 JS 合成 48 秒配乐（前 8 秒轻铺长音 + 文件落地 tick，8 秒起接 pad / kick / arp / hat / impact），输出 `audio.wav` |
 | `preview.cjs` | 只渲染若干关键帧到 `preview/`，用于快速检查构图 |
 | `subs.cjs` | 从 `promo.html` 的 `SUBS` 数组导出 SRT / ASS 外挂字幕 |
+| `tts_voice.py` | 纯配音版：分小段合成 + 去噪 + 按情绪调语速音高，输出 `out/OmniOpen-promo-voiceonly.mp4`（`build / track / film / stats`） |
+| `tts_build.py` / `voice_mix2.py` | 配音 + 配乐版：逐句合成、立体声混音与侧链避让（较早版本，留作对照） |
 
 ## 用法
 

@@ -106,12 +106,14 @@ promo-src/       宣传片的 Canvas 源码（可重新渲染）
 
 ## 宣传片
 
-48 秒 1080p（8 秒起因 + 40 秒主体），画面、字幕、配乐与旁白全部由代码和脚本生成，无第三方素材：
+48 秒 1080p（8 秒起因 + 40 秒主体），画面、字幕与旁白全部由代码和脚本生成，无第三方素材：
 
-- **[配音版（投稿推荐）](docs/promo/OmniOpen-promo-voice.mp4)** ｜ [无配音版](docs/promo/OmniOpen-promo-1080p.mp4)
-- 旁白：微软神经网络语音 `zh-CN-YunxiNeural`，逐句按画面锚点摆放，音乐在人声处自动压到 −18 dB 附近
+- **[纯配音版（投稿推荐）](docs/promo/OmniOpen-promo-voiceonly.mp4)** — 无背景音乐，句间为数字静音，只有旁白 + 烧入字幕
+- [配音 + 配乐版](docs/promo/OmniOpen-promo-voice.mp4) ｜ [纯画面版](docs/promo/OmniOpen-promo-1080p.mp4)
+- 旁白：微软神经网络语音 `zh-CN-YunxiNeural`，一句拆成若干小段分别合成（句内带 110–260ms 自然停顿），逐段调语速与音高形成起伏
+- 降噪：`highpass` + `afftdn` 频谱降噪 + `agate` 扩展门，句间空隙峰值低于 −90 dBFS
 - 字幕：[SRT](docs/promo/OmniOpen-字幕.srt) / [ASS](docs/promo/OmniOpen-字幕.ass)（15 条叙事字幕，已烧进画面，外挂文件可自行改文案与样式）
-- 源码在 `promo-src/`：`node render.cjs` 重新出片，`node subs.cjs` 导出字幕，`node audio.cjs` 合成配乐，`python tts_build.py build` 生成配音
+- 源码在 `promo-src/`：`node render.cjs` 出画面，`node subs.cjs` 导出字幕，`node audio.cjs` 合成配乐，`python tts_voice.py` 生成纯配音版
 
 ## License
 

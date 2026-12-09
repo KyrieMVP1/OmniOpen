@@ -28,3 +28,6 @@ promo-src/music48.wav
 # 编辑器
 .vscode/
 .idea/
+promo-src/voices_only/
+promo-src/voice_only_raw.wav
+promo-src/voice_only.wav
